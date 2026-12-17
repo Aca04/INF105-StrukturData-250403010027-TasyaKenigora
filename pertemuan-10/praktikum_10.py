@@ -1,6 +1,9 @@
 
+"""Praktikum 10: Binary Search Tree dan Simulasi Rotasi AVL."""
+
+
 class BSTNode:
-    """Representasi satu simpul Binary Search Tree."""
+    """Representasi satu simpul pada Binary Search Tree."""
 
     def __init__(self, key):
         self.key = key
@@ -9,16 +12,17 @@ class BSTNode:
 
 
 class BinarySearchTree:
-    """Implementasi Binary Search Tree dari nol."""
+    """Implementasi Binary Search Tree (BST) dari nol."""
 
     def __init__(self):
         self.root = None
 
     def insert(self, key):
-        """Menyisipkan kunci baru ke BST."""
+        """Menyisipkan kunci baru ke dalam BST."""
         self.root = self._insert_recursive(self.root, key)
 
     def _insert_recursive(self, node, key):
+        """Proses penyisipan secara rekursif."""
         if node is None:
             return BSTNode(key)
 
@@ -34,6 +38,7 @@ class BinarySearchTree:
         return self._search_recursive(self.root, key)
 
     def _search_recursive(self, node, key):
+        """Proses pencarian secara rekursif."""
         if node is None:
             return False
 
@@ -45,19 +50,20 @@ class BinarySearchTree:
             return self._search_recursive(node.right, key)
 
     def inorder_traversal(self):
-        """Menghasilkan daftar kunci secara ascending."""
+        """Mengembalikan data secara terurut ascending."""
         result = []
         self._inorder_recursive(self.root, result)
         return result
 
     def _inorder_recursive(self, node, result):
+        """Penelusuran In-Order: Left, Node, Right."""
         if node is not None:
             self._inorder_recursive(node.left, result)
             result.append(node.key)
             self._inorder_recursive(node.right, result)
 
     def find_min_node(self, node):
-        """Mencari simpul terkecil pada suatu subtree."""
+        """Mencari simpul dengan nilai terkecil pada subtree."""
         current = node
 
         while current is not None and current.left is not None:
@@ -70,6 +76,7 @@ class BinarySearchTree:
         self.root = self._delete_recursive(self.root, key)
 
     def _delete_recursive(self, node, key):
+        """Proses penghapusan simpul secara rekursif."""
         if node is None:
             return None
 
@@ -89,11 +96,13 @@ class BinarySearchTree:
                 return node.left
 
             # Kasus 3: memiliki dua anak.
+            # Gunakan In-Order Successor.
             successor = self.find_min_node(node.right)
             node.key = successor.key
 
             node.right = self._delete_recursive(
-                node.right, successor.key
+                node.right,
+                successor.key
             )
 
         return node
@@ -109,7 +118,7 @@ class BinarySearchTree:
         )
 
     def get_balance_factor(self, node):
-        """Menghitung Balance Factor."""
+        """Menghitung Balance Factor = tinggi kiri - tinggi kanan."""
         if node is None:
             return 0
 
@@ -120,10 +129,14 @@ class BinarySearchTree:
 
 
 def right_rotate(z):
-    """Rotasi kanan untuk mengatasi kasus Left-Left."""
+    """Simulasi Single Right Rotation untuk kasus Left-Left."""
+    if z is None or z.left is None:
+        return z
+
     y = z.left
     t3 = y.right
 
+    # Melakukan rotasi pointer.
     y.right = z
     z.left = t3
 
@@ -131,19 +144,37 @@ def right_rotate(z):
 
 
 def left_rotate(z):
-    """Rotasi kiri untuk mengatasi kasus Right-Right."""
+    """Simulasi Single Left Rotation untuk kasus Right-Right."""
+    if z is None or z.right is None:
+        return z
+
     y = z.right
     t2 = y.left
 
+    # Melakukan rotasi pointer.
     y.left = z
     z.right = t2
 
     return y
 
 
+def print_tree_info(title, bst):
+    """Menampilkan informasi tinggi dan Balance Factor pohon."""
+    print(f"\n{title}")
+    print("In-Order       :", bst.inorder_traversal())
+    print("Tinggi Pohon   :", bst.get_height(bst.root))
+    print("Balance Factor :", bst.get_balance_factor(bst.root))
+
+
 if __name__ == "__main__":
 
-    print("=== TUGAS 1: BST DASAR ===")
+    # ==========================================
+    # TUGAS 1: KONSTRUKSI DASAR BST
+    # ==========================================
+
+    print("=" * 50)
+    print("TUGAS 1: KONSTRUKSI DASAR BINARY SEARCH TREE")
+    print("=" * 50)
 
     bst = BinarySearchTree()
 
@@ -152,11 +183,18 @@ if __name__ == "__main__":
     for value in data:
         bst.insert(value)
 
-    print("Inorder:", bst.inorder_traversal())
-    print("Search 40:", bst.search(40))
-    print("Search 99:", bst.search(99))
+    print("Data awal       :", data)
+    print("In-Order        :", bst.inorder_traversal())
+    print("Cari 40         :", bst.search(40))
+    print("Cari 99         :", bst.search(99))
 
-    print("\n=== TUGAS 2: DELETE BST ===")
+    # ==========================================
+    # TUGAS 2: PENGHAPUSAN TIGA KASUS
+    # ==========================================
+
+    print("\n" + "=" * 50)
+    print("TUGAS 2: OPERASI DELETE BST")
+    print("=" * 50)
 
     bst.delete(20)
     print("Setelah hapus 20:", bst.inorder_traversal())
@@ -166,77 +204,70 @@ if __name__ == "__main__":
 
     bst.delete(50)
     print("Setelah hapus 50:", bst.inorder_traversal())
-    print("Root baru:", bst.root.key)
+    print("Root baru       :", bst.root.key)
 
-    print("\n=== TUGAS 3: BALANCED BST ===")
+    # ==========================================
+    # TUGAS 3: PERBANDINGAN TINGGI POHON
+    # ==========================================
+
+    print("\n" + "=" * 50)
+    print("TUGAS 3: BST BALANCED VS SKEWED")
+    print("=" * 50)
 
     bst_balanced = BinarySearchTree()
 
-    for value in [40, 20, 60, 10, 30, 50, 70]:
+    data_balanced = [40, 20, 60, 10, 30, 50, 70]
+
+    for value in data_balanced:
         bst_balanced.insert(value)
 
-    print(
-        "Tinggi Balanced BST:",
-        bst_balanced.get_height(bst_balanced.root)
-    )
-
-    print(
-        "Balance Factor Balanced BST:",
-        bst_balanced.get_balance_factor(bst_balanced.root)
-    )
-
-    print("\n=== SKEWED BST ===")
+    print_tree_info("BST BALANCED", bst_balanced)
 
     bst_skewed = BinarySearchTree()
 
-    for value in [10, 20, 30, 40, 50, 60, 70]:
+    data_skewed = [10, 20, 30, 40, 50, 60, 70]
+
+    for value in data_skewed:
         bst_skewed.insert(value)
 
-    print(
-        "Tinggi Skewed BST:",
-        bst_skewed.get_height(bst_skewed.root)
-    )
+    print_tree_info("BST SKEWED", bst_skewed)
 
-    print(
-        "Balance Factor Skewed BST:",
-        bst_skewed.get_balance_factor(bst_skewed.root)
-    )
+    # ==========================================
+    # SIMULASI ROTASI AVL
+    # ==========================================
 
-    print("\n=== SIMULASI ROTASI AVL ===")
+    print("\n" + "=" * 50)
+    print("SIMULASI ROTASI AVL")
+    print("=" * 50)
 
-    # Kasus Left-Left.
+    # Kasus LL: 30 -> 20 -> 10
     root_ll = BSTNode(30)
     root_ll.left = BSTNode(20)
     root_ll.left.left = BSTNode(10)
 
-    new_root = right_rotate(root_ll)
+    print("\nSebelum Right Rotation:")
+    print("Root:", root_ll.key)
 
-    print("Root setelah Right Rotation:", new_root.key)
+    new_root_ll = right_rotate(root_ll)
 
-    # Kasus Right-Right.
+    print("Sesudah Right Rotation:")
+    print("Root Baru:", new_root_ll.key)
+    print("Anak Kiri:", new_root_ll.left.key)
+    print("Anak Kanan:", new_root_ll.right.key)
+
+    # Kasus RR: 10 -> 20 -> 30
     root_rr = BSTNode(10)
     root_rr.right = BSTNode(20)
     root_rr.right.right = BSTNode(30)
 
+    print("\nSebelum Left Rotation:")
+    print("Root:", root_rr.key)
+
     new_root_rr = left_rotate(root_rr)
 
-    print("Root setelah Left Rotation:", new_root_rr.key)
+    print("Sesudah Left Rotation:")
+    print("Root Baru:", new_root_rr.key)
+    print("Anak Kiri:", new_root_rr.left.key)
+    print("Anak Kanan:", new_root_rr.right.key)
 
-    print("\n=== PERBAIKAN SKEWED BST ===")
-
-    print(
-        "Tinggi sebelum rotasi:",
-        bst_skewed.get_height(bst_skewed.root)
-    )
-
-    bst_skewed.root = left_rotate(bst_skewed.root)
-
-    print(
-        "Tinggi setelah satu Left Rotation:",
-        bst_skewed.get_height(bst_skewed.root)
-    )
-
-    print(
-        "Inorder setelah rotasi:",
-        bst_skewed.inorder_traversal()
-    )
+    print("\nPraktikum 10 selesai dijalankan.")
